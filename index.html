@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>microwave.dev</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        /* ==========================================================================
+           RESET & BASIC VARIABLES
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg-color: #060709;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-hover: rgba(74, 222, 128, 0.10);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --kiwi-green: #5700FF;
+            --liquid-blue: #1e3a8a;
+            --kiwi-glow: rgba(74, 222, 128, 0.25);
+            --discord-blue: #5865F2;
+            --text-main: #f3f4f6;
+            --text-muted: #8a8f98;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Hide Default Cursor */
+        html, body, a, button, .card, .btn, .tab-btn, .status-toggle, .survey-btn, .copy-btn {
+            cursor: none !important;
+        }
+
+        /* ==========================================================================
+           UI QUIRK: CUSTOM ANIMATED CURSOR
+           ========================================================================== */
+        .custom-cursor {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--kiwi-green);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 99999;
+            mix-blend-mode: screen;
+            transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
+                        height 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
+                        background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 15px var(--kiwi-glow);
+        }
+
+        .custom-cursor-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 100000;
+        }
+
+        .custom-cursor.cursor-hover {
+            width: 55px;
+            height: 55px;
+            background-color: rgba(74, 222, 128, 0.12);
+            border-color: #ffffff;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+        }
+        .custom-cursor.cursor-click {
+            transform: translate(-50%, -50%) scale(0.8);
+            border-color: var(--kiwi-green);
+        }
+
+        /* ==========================================================================
+           ANIMATED FLOWING LIQUID BACKGROUND
+           ========================================================================== */
+        .liquid-bg-wrapper {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; overflow: hidden;
+            background: #050608; pointer-events: none;
+        }
+
+        .liquid-blur-layer {
+            position: absolute; width: 100%; height: 100%;
+            filter: blur(140px); opacity: 0.45;
+        }
+
+        .blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+
+        .blob-1 {
+            top: -10%; left: 10%; width: 550px; height: 550px;
+            background: radial-gradient(circle, var(--kiwi-green) 0%, transparent 80%);
+            animation: flow-one 25s infinite alternate ease-in-out;
+        }
+
+        .blob-2 {
+            bottom: -5%; right: 5%; width: 650px; height: 650px;
+            background: radial-gradient(circle, var(--liquid-blue) 0%, transparent 80%);
+            animation: flow-two 30s infinite alternate ease-in-out;
+        }
+
+        .blob-3 {
+            top: 40%; left: 50%; width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.4) 0%, transparent 75%);
+            animation: flow-three 22s infinite alternate ease-in-out;
+        }
+
+        @keyframes flow-one {
+            0% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+            33% { transform: translate(100px, 80px) rotate(120deg) scale(1.2); }
+            66% { transform: translate(-50px, 150px) rotate(240deg) scale(0.9); }
+            100% { transform: translate(0px, 0px) rotate(360deg) scale(1); }
+        }
+
+        @keyframes flow-two {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-120px, -100px) scale(0.85); }
+            100% { transform: translate(40px, 40px) scale(1.1); }
+        }
+
+        @keyframes flow-three {
+            0% { transform: translate(-100px, 100px) rotate(360deg); }
+            50% { transform: translate(150px, -50px) rotate(180deg); }
+            100% { transform: translate(-100px, 100px) rotate(0deg); }
+        }
+
+        .bg-grid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.006) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.006) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1; pointer-events: none;
+        }
+
+        /* ==========================================================================
+           NAVBAR & HEADER
+           ========================================================================== */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 30px 8%; position: absolute; width: 100%; top: 0; left: 0; z-index: 10;
+        }
+
+        .logo {
+            font-weight: 800; font-size: 1.3rem; letter-spacing: 1px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo i { color: var(--kiwi-green); text-shadow: 0 0 10px var(--kiwi-green); }
+        .logo span { color: var(--kiwi-green); }
+
+        .nav-right { display: flex; align-items: center; gap: 25px; }
+
+        .status-toggle {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color);
+            padding: 8px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+            color: var(--text-main); display: flex; align-items: center; gap: 8px;
+            transition: all 0.2s ease; backdrop-filter: blur(5px);
+        }
+        .status-dot {
+            width: 8px; height: 8px; background-color: var(--kiwi-green);
+            border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--kiwi-green);
+        }
+        .status-dot.maintenance { background-color: #ff4a4a; box-shadow: 0 0 8px #ff4a4a; }
+
+        /* ==========================================================================
+           HERO SECTION
+           ========================================================================== */
+        .hero {
+            min-height: 80vh; display: flex; align-items: center;
+            justify-content: center; text-align: center; padding: 0 20px; padding-top: 140px;
+        }
+
+        .hero-content { max-width: 850px; }
+
+        .badge {
+            background: rgba(74, 222, 128, 0.05); border: 1px solid rgba(74, 222, 128, 0.12);
+            color: var(--kiwi-green); padding: 8px 18px; border-radius: 30px;
+            display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem;
+            font-weight: 600; margin-bottom: 25px; letter-spacing: 0.5px; backdrop-filter: blur(5px);
+        }
+
+        .hero h1 {
+            font-size: 3.8rem; font-weight: 800; line-height: 1.1;
+            margin-bottom: 20px; letter-spacing: -1.5px;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 40%, var(--kiwi-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted); font-size: 1.15rem; line-height: 1.6;
+            margin-bottom: 35px; max-width: 680px; margin-left: auto; margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 26px; border-radius: 8px; font-weight: 600;
+            text-decoration: none; font-size: 0.95rem; display: inline-flex;
+            align-items: center; gap: 8px; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid transparent; backdrop-filter: blur(5px);
+        }
+
+        .btn-discord {
+            background-color: var(--discord-blue); color: #ffffff;
+            box-shadow: 0 8px 24px rgba(88, 101, 242, 0.15);
+        }
+        .btn-discord:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(88, 101, 242, 0.3); }
+
+        .btn-secondary { background-color: rgba(255, 255, 255, 0.01); border-color: var(--border-color); color: var(--text-main); }
+        .btn-secondary:hover { background-color: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.18); }
+
+        .btn-icon-only {
+            width: 45px; height: 45px; padding: 0; justify-content: center;
+            background: rgba(255, 255, 255, 0.01); border: 1px solid var(--border-color); color: var(--text-muted);
+        }
+        .btn-icon-only:hover {
+            color: var(--kiwi-green); border-color: var(--kiwi-green);
+            background: rgba(74, 222, 128, 0.04); transform: translateY(-2px);
+        }
+
+        /* ==========================================================================
+           NEW FEATURE: ANALYTICS TELEMETRY TICKER
+           ========================================================================== */
+        .stats-ticker {
+            max-width: 1100px; margin: 40px auto 20px auto;
+            padding: 0 8%; display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;
+        }
+
+        .stat-node {
+            background: rgba(255, 255, 255, 0.01); border: 1px solid var(--border-color);
+            padding: 20px; border-radius: 12px; text-align: center;
+            backdrop-filter: blur(5px); position: relative;
+        }
+        .stat-node::after {
+            content: ''; position: absolute; bottom: 0; left: 10%; width: 80%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--kiwi-green), transparent);
+            opacity: 0.3;
+        }
+        .stat-node h4 { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; color: #fff; margin-bottom: 5px; }
+        .stat-node p { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ==========================================================================
+           NEW FEATURE: INTERACTIVE CODE BOX CONTAINER
+           ========================================================================== */
+        .code-vault-section { padding: 40px 8%; max-width: 1200px; margin: 0 auto; }
+        .code-box-wrapper {
+            background: #0b0d13; border: 1px solid var(--border-color);
+            border-radius: 14px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        .code-box-header {
+            background: rgba(255, 255, 255, 0.02); padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .code-title { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+        .code-title span { width: 8px; height: 8px; background-color: #ef4444; border-radius: 50%; display: inline-block; }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color);
+            color: var(--text-main); padding: 6px 14px; border-radius: 6px;
+            font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .copy-btn:hover { border-color: var(--kiwi-green); color: var(--kiwi-green); background: rgba(74, 222, 128, 0.05); }
+        .copy-btn.copied { border-color: var(--kiwi-green); background: var(--kiwi-green); color: var(--bg-color); }
+
+        .code-body pre { padding: 25px; overflow-x: auto; margin: 0; }
+        .code-body code { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #cbd5e1; line-height: 1.6; }
+
+        /* ==========================================================================
+           INTERACTIVE TAB DISPLAY HUB
+           ========================================================================== */
+        .hub-section { padding: 60px 8% 40px 8%; max-width: 1200px; margin: 0 auto; }
+
+        .tab-navigation {
+            display: flex; justify-content: center; gap: 10px; margin-bottom: 45px;
+            background: rgba(255, 255, 255, 0.01); padding: 6px; border-radius: 12px;
+            border: 1px solid var(--border-color); max-width: 500px; margin-left: auto; margin-right: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            flex: 1; padding: 10px 16px; background: transparent; border: none;
+            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
+            border-radius: 8px; transition: all 0.2s ease; display: flex;
+            align-items: center; justify-content: center; gap: 8px;
+        }
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.04); color: var(--kiwi-green);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        .tab-pane { display: none; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .tab-pane.active { display: grid; }
+
+        .card {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 35px 30px; backdrop-filter: blur(16px);
+            transition: all 0.25s ease; position: relative; overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-4px); border-color: rgba(74, 222, 128, 0.25);
+            background: var(--card-hover); box-shadow: 0 10px 30px rgba(74, 222, 128, 0.03);
+        }
+        .card::before {
+            content: '// SYSTEM'; position: absolute; top: 15px; right: 20px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+            color: rgba(255,255,255,0.03); letter-spacing: 1px;
+        }
+
+        .card-icon { font-size: 1.8rem; color: var(--kiwi-green); margin-bottom: 20px; display: inline-block; }
+        .card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; letter-spacing: -0.3px; }
+        .card p { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-bottom: 20px; }
+        
+        .card-link {
+            font-size: 0.85rem; color: var(--kiwi-green); text-decoration: none;
+            font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: gap 0.2s ease;
+        }
+        .card-link:hover { gap: 9px; }
+
+        /* ==========================================================================
+           NEW FEATURE: COMMUNITY FEEDBACK MODULE
+           ========================================================================== */
+        .survey-section { padding: 40px 8% 80px 8%; max-width: 1200px; margin: 0 auto; }
+        .survey-card {
+            background: rgba(255, 255, 255, 0.01); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 30px; text-align: center; backdrop-filter: blur(10px);
+        }
+        .survey-card h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; }
+        .survey-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+        
+        .survey-buttons-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .survey-btn {
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color);
+            padding: 10px 20px; border-radius: 8px; color: var(--text-main); font-weight: 600;
+            font-size: 0.85rem; transition: all 0.2s ease;
+        }
+        .survey-btn:hover { border-color: var(--kiwi-green); background: rgba(74, 222, 128, 0.03); }
+        .survey-btn.selected { background: var(--kiwi-green); color: var(--bg-color); border-color: var(--kiwi-green); font-weight: 800; }
+
+        /* ==========================================================================
+           POPUP MODAL DIALOG
+           ========================================================================== */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(4, 5, 7, 0.85); backdrop-filter: blur(12px);
+            z-index: 1000000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+        }
+        .modal.open { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: #0b0c10; border: 1px solid var(--border-color); border-radius: 16px;
+            width: 90%; max-width: 500px; padding: 30px; position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h2 { font-size: 1.3rem; font-weight: 800; }
+        .close-modal { background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; }
+        .close-modal:hover { color: #ffffff; }
+
+        .changelog-list { list-style: none; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted); }
+        .changelog-list li { margin-bottom: 12px; display: flex; gap: 10px; }
+        .changelog-list span { color: var(--kiwi-green); }
+
+        /* ==========================================================================
+           UTILITY CONTROLS (SCROLL TO TOP BUTTON)
+           ========================================================================== */
+        .scroll-top-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 45px; height: 45px;
+            border-radius: 50%; background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.2);
+            color: var(--kiwi-green); display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 999; backdrop-filter: blur(5px);
+        }
+        .scroll-top-btn.visible { opacity: 1; pointer-events: auto; }
+        .scroll-top-btn:hover { background: var(--kiwi-green); color: var(--bg-color); box-shadow: 0 0 15px var(--kiwi-green); }
+
+        footer { text-align: center; padding: 40px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; position: relative; z-index: 2; }
+
+        @media (max-width: 768px) {
+            html, body, a, button, .card, .btn, .tab-btn, .survey-btn, .copy-btn { cursor: auto !important; }
+            .custom-cursor, .custom-cursor-dot { display: none !important; }
+            .hero h1 { font-size: 2.5rem; }
+            header { padding: 20px 5%; }
+            .status-toggle { display: none; }
+            .liquid-blur-layer { opacity: 0.3; filter: blur(90px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="custom-cursor"></div>
+    <div class="custom-cursor-dot"></div>
+
+    <div class="liquid-bg-wrapper">
+        <div class="liquid-blur-layer">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+        </div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-code"></i> MICROWAVE<span>.is-a.dev</span>
+        </div>
+        <div class="nav-right">
+            <button class="status-toggle" id="statusToggle">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Network: Online</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="badge"><i class="fa-solid fa-users"></i> 700+ Active Members</div>
+            <h1>The Ultimate <span class="text-gradient">Roblox Studio </span>Community </h1>
+            <p>Welcome to Microwave. We are a thriving ecosystem of scripters, visual UI artists, and designers sharing advanced resources, popular mechanics, and learning together.</p>
+            
+            <div class="hero-buttons">
+                <a href="https://discord.gg/YOUR-INVITE-LINK" target="_blank" class="btn btn-discord">
+                    <i class="fa-brands fa-discord"></i> Join Server Hub
+                </a>
+                <a href="#hub" class="btn btn-secondary">Browse Assets</a>
+                
+                <button class="btn btn-icon-only" id="openChangelog" title="View Hub Version Logs">
+                    <i class="fa-solid fa-terminal"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-ticker">
+        <div class="stat-node">
+            <h4 id="statDownloads">1,482</h4>
+            <p>.RBXM FILES LOCATED</p>
+        </div>
+        <div class="stat-node">
+            <h4>700+</h4>
+            <p>MEMBERS</p>
+        </div>
+        <div class="stat-node">
+            <h4>100%</h4>
+            <p>FREE & SAFE</p>
+        </div>
+    </section>
+
+    <section class="code-vault-section">
+        <div class="code-box-wrapper">
+            <div class="code-box-header">
+                <div class="code-title"><span></span> microwave_framework_init.luau</div>
+                <button class="copy-btn" id="copyCodeBtn">
+                    <i class="fa-solid fa-copy"></i> <span id="copyBtnText">Copy Code</span>
+                </button>
+            </div>
+            <div class="code-body">
+                <pre><code id="luaCodeBlock">local MicrowaveFramework = {}
+MicrowaveFramework.__index = MicrowaveFramework
+
+function MicrowaveFramework.new(clientName: string)
+    local self = setmetatable({}, MicrowaveFramework)
+    self.Client = clientName
+    self.ActiveModules = {}
+    return self
+end
+
+function MicrowaveFramework:Boot()
+    print("[WAVE]: DOWNLOADING FILES" .. tostring(self.Client))
+    -- Core initialization parameters run smoothly here
+end
+
+return MicrowaveFramework</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section class="hub-section" id="hub">
+        
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="all"><i class="fa-solid fa-layer-group"></i> All Items</button>
+            <button class="tab-btn" data-tab="dev"><i class="fa-solid fa-code"></i> Studio Projects</button>
+            <button class="tab-btn" data-tab="leaks"><i class="fa-solid fa-unlock-keyhole"></i> Source Files</button>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane active" id="allPane">
+                
+                <div class="card" data-category="dev">
+                    <div class="card-icon"><i class="fa-solid fa-cubes"></i></div>
+                    <h3>Game Development</h3>
+                    <p>Form development squads with talented scripters to manufacture custom mechanics and complete games.</p>
+                    <a href="#" class="card-link">Explore Projects <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="card" data-category="leaks">
+                    <div class="card-icon"><i class="fa-solid fa-unlock-keyhole"></i></div>
+                    <h3>Source File Analysis</h3>
+                    <p>Deconstruct uncopylocked asset kits, code blocks, and trending game templates to learn advanced layouts.</p>
+                    <a href="#" class="card-link">View Repository <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="card" data-category="dev">
+                    <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <h3>Luau Studio Tutorials</h3>
+                    <p>Master clean UI programming, optimization tricks, and server-client networking systems with ease.</p>
+                    <a href="#" class="card-link">Read Guides <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="card" data-category="dev">
+                    <div class="card-icon"><i class="fa-solid fa-palette"></i></div>
+                    <h3>UI Library Components</h3>
+                    <p>Premium dark-mode layouts, custom button nodes, and frosted-glass panel structures optimized for engine integration.</p>
+                    <a href="#" class="card-link">Fetch Objects <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="card" data-category="dev">
+                    <div class="card-icon"><i class="fa-solid fa-plug"></i></div>
+                    <h3>Studio Workflow Plugins</h3>
+                    <p>Custom compilation plugins designed to speed up file structuring, auto-formatting, and local script indexing.</p>
+                    <a href="#" class="card-link">Get Plugins <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="card" data-category="leaks">
+                    <div class="card-icon"><i class="fa-solid fa-share-nodes"></i></div>
+                    <h3>Community Hub Submissions</h3>
+                    <p>Browse script arrays, custom animation configurations, and UI templates uploaded directly by our active group scripters.</p>
+                    <a href="#" class="card-link">View Submissions <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="survey-section">
+        <div class="survey-card">
+            <h3>Rate the Hub Experience</h3>
+            <p>Click a node configuration below to send an instant interface score telemetry log.</p>
+            <div class="survey-buttons-row">
+                <button class="survey-btn" data-score="excellent"><i class="fa-solid fa-fire"></i> Excellent</button>
+                <button class="survey-btn" data-score="good"><i class="fa-solid fa-thumbs-up"></i> Good</button>
+                <button class="survey-btn" data-score="needs-work"><i class="fa-solid fa-screwdriver-wrench"></i> Needs Work</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="changelogModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-terminal" style="color:var(--kiwi-green)"></i> Core System Logs</h2>
+                <button class="close-modal" id="closeChangelog"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <ul class="changelog-list">
+                <li><span>[v1.6.0]</span> Deployed interactive copy-paste code box architecture.</li>
+                <li><span>[v1.5.0]</span> Added animated blurry fluid background loops.</li>
+                <li><span>[v1.4.2]</span> Added dynamic responsive tab structures.</li>
+                <li><span>[v1.1.0]</span> Deployed custom mouse tracker matrix loop.</li>
+            </ul>
+        </div>
+    </div>
+
+    <button class="scroll-top-btn" id="scrollTop" title="Scroll back up">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <footer>
+        <p>&copy; 2026 Kiwi Games. Built for creators.</p>
+    </footer>
+
+    <script>
+        // 1. Core Mouse Tracking Handler Elements
+        const cursorOuter = document.querySelector('.custom-cursor');
+        const cursorDot = document.querySelector('.custom-cursor-dot');
+        let mouseX = 0, mouseY = 0, outerX = 0, outerY = 0;
+        const speedFactor = 0.15; 
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        function renderCursorTrail() {
+            outerX += (mouseX - outerX) * speedFactor;
+            outerY += (mouseY - outerY) * speedFactor;
+            cursorOuter.style.left = outerX + 'px';
+            cursorOuter.style.top = outerY + 'px';
+            requestAnimationFrame(renderCursorTrail);
+        }
+        requestAnimationFrame(renderCursorTrail);
+
+        // Magnetic Pointer Hover Target Event Classes
+        function updateHoverTargets() {
+            const targets = document.querySelectorAll('a, button, .card, .logo, .tab-btn, .status-toggle, .survey-btn, .copy-btn');
+            targets.forEach(el => {
+                el.addEventListener('mouseenter', () => cursorOuter.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => cursorOuter.classList.remove('cursor-hover'));
+            });
+        }
+        updateHoverTargets();
+
+        window.addEventListener('mousedown', () => cursorOuter.classList.add('cursor-click'));
+        window.addEventListener('mouseup', () => cursorOuter.classList.remove('cursor-click'));
+
+        // 2. Filter Tab System Switching Core
+        const tabBtns = document.querySelectorAll('.tab-navigation .tab-btn');
+        const cards = document.querySelectorAll('#allPane .card');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const targetTab = btn.getAttribute('data-tab');
+                cards.forEach(card => {
+                    if (targetTab === 'all' || card.getAttribute('data-category') === targetTab) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 3. Interactive Live Server Status Matrix Switching Toggle
+        const statusToggle = document.getElementById('statusToggle');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        let isOnline = true;
+
+        statusToggle.addEventListener('click', () => {
+            isOnline = !isOnline;
+            if(isOnline) {
+                statusDot.classList.remove('maintenance');
+                statusText.innerText = 'Network: Online';
+            } else {
+                statusDot.classList.add('maintenance');
+                statusText.innerText = 'Network: Maintenance';
+            }
+        });
+
+        // 4. INTERACTIVE NODE: Copy Code Clipboard Engine Logic
+        const copyBtn = document.getElementById('copyCodeBtn');
+        const copyTxt = document.getElementById('copyBtnText');
+        const codeBlock = document.getElementById('luaCodeBlock');
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+                copyBtn.classList.add('copied');
+                copyTxt.innerText = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyTxt.innerText = 'Copy Code';
+                }, 2000);
+            });
+        });
+
+        // 5. INTERACTIVE NODE: Feedback Score Array Selections
+        const surveyBtns = document.querySelectorAll('.survey-btn');
+        surveyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                surveyBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+            });
+        });
+
+        // 6. Version Control Modal Logic 
+        const modal = document.getElementById('changelogModal');
+        document.getElementById('openChangelog').addEventListener('click', () => modal.classList.add('open'));
+        document.getElementById('closeChangelog').addEventListener('click', () => modal.classList.remove('open'));
+        window.addEventListener('click', (e) => { if(e.target === modal) modal.classList.remove('open'); });
+
+        // 7. Responsive Scroll Back Top Arrow Trigger
+        const scrollTopBtn = document.getElementById('scrollTop');
+        window.addEventListener('scroll', () => {
+            if(window.scrollY > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+    </script>
+</body>
+</html>
